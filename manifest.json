@@ -1,0 +1,6 @@
+{
+  "name": "NASA",
+  "short_name": "NASA",
+  "start_url": ".",
+  "display": "standalone"
+}
