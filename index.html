@@ -38,7 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* Container seperti layar Android */
     .app-shell {
       width: 100%;
       max-width: 450px;
@@ -61,10 +60,14 @@
       margin: 0 auto;
       background: radial-gradient(circle at top right, #2e1065, var(--bg-black) 55%);
       z-index: 999;
-      display: flex;
+      display: none;
       flex-direction: column;
       justify-content: center;
       padding: 24px;
+    }
+
+    #auth-screen.active {
+      display: flex;
     }
 
     .brand-logo {
@@ -80,7 +83,7 @@
     .brand-subtitle {
       color: var(--text-muted);
       font-size: 14px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
       line-height: 1.5;
     }
 
@@ -97,7 +100,7 @@
 
     .input-field {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
       background-color: var(--surface-dark);
@@ -112,15 +115,15 @@
 
     .btn-primary {
       width: 100%;
-      padding: 14px;
+      padding: 13px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--purple-primary), var(--purple-glow));
       color: #ffffff;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       cursor: pointer;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .btn-secondary {
@@ -180,8 +183,8 @@
 
     .badge-dot {
       position: absolute;
-      top: -2px;
-      right: -4px;
+      top: -3px;
+      right: -5px;
       background-color: var(--purple-primary);
       color: #ffffff;
       font-size: 10px;
@@ -193,6 +196,10 @@
       align-items: center;
       justify-content: center;
       padding: 0 4px;
+    }
+
+    .badge-dot.hidden {
+      display: none;
     }
 
     /* PAGE CONTENT */
@@ -238,6 +245,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .story-ring.add-ring {
+      background: var(--surface-elevated);
+      border: 1.5px dashed var(--purple-light);
+      color: var(--purple-light);
+      font-size: 24px;
+      font-weight: 700;
     }
 
     .story-ring.viewed {
@@ -302,6 +317,7 @@
       line-height: 1.5;
       margin-bottom: 12px;
       white-space: pre-line;
+      word-break: break-word;
     }
 
     .post-image {
@@ -333,6 +349,28 @@
     .action-btn.liked {
       color: var(--danger);
       font-weight: 600;
+    }
+
+    .comment-panel {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .comment-panel.open {
+      display: block;
+    }
+
+    .comment-item {
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      color: #e5e7eb;
+    }
+
+    .comment-item strong {
+      color: var(--purple-light);
     }
 
     /* DISCOVER / SEARCH */
@@ -379,7 +417,7 @@
     .chat-room {
       display: none;
       flex-direction: column;
-      height: calc(100vh - 130px);
+      height: calc(100vh - 122px);
     }
 
     .chat-room.active {
@@ -401,6 +439,7 @@
       border-radius: 16px;
       font-size: 13px;
       line-height: 1.4;
+      word-break: break-word;
     }
 
     .bubble.me {
@@ -568,6 +607,7 @@
       font-weight: 600;
       z-index: 200;
       display: none;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -600,11 +640,11 @@
       <div class="header-actions">
         <button class="icon-btn" onclick="switchPage('notifications')" title="Notifikasi">
           🔔
-          <span id="notif-badge" class="badge-dot">3</span>
+          <span id="notif-badge" class="badge-dot">0</span>
         </button>
         <button class="icon-btn" onclick="switchPage('messages')" title="Pesan">
           ✉️
-          <span id="msg-badge" class="badge-dot">2</span>
+          <span id="msg-badge" class="badge-dot">0</span>
         </button>
       </div>
     </header>
@@ -618,9 +658,11 @@
     <!-- 2. DISCOVER -->
     <section id="page-discover" class="page-content">
       <div class="section-pad">
-        <input id="search-input" class="search-box" type="text" placeholder="Cari pengguna atau topik..." oninput="renderDiscover()" />
+        <input id="search-input" class="search-box" type="text" placeholder="Cari pengguna atau postingan..." oninput="renderDiscover()" />
         <h3 style="font-size: 14px; margin-bottom: 10px; color: var(--text-muted);">Rekomendasi Kreator</h3>
         <div id="discover-users"></div>
+        <h3 style="font-size: 14px; margin: 18px 0 10px; color: var(--text-muted);">Postingan Cocok</h3>
+        <div id="discover-posts"></div>
       </div>
     </section>
 
@@ -634,7 +676,7 @@
         </div>
         <div class="input-group">
           <label for="post-image-url">URL Gambar (opsional)</label>
-          <input id="post-image-url" class="input-field" type="text" placeholder="https://images.unsplash.com/..." />
+          <input id="post-image-url" class="input-field" type="url" placeholder="https://images.unsplash.com/..." />
         </div>
         <button class="btn-primary" onclick="createPost()">Bagikan Postingan</button>
       </div>
@@ -663,7 +705,10 @@
     <!-- 5. NOTIFICATIONS -->
     <section id="page-notifications" class="page-content">
       <div class="section-pad">
-        <h2 style="font-size: 18px; margin-bottom: 12px;">Notifikasi</h2>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <h2 style="font-size: 18px;">Notifikasi</h2>
+          <button class="btn-secondary" onclick="clearNotifications()">Hapus Semua</button>
+        </div>
         <div id="notif-list"></div>
       </div>
     </section>
@@ -690,11 +735,15 @@
         <h3 style="font-size:14px; margin-bottom:8px;">Pengaturan</h3>
         <div class="toggle-row">
           <span>Notifikasi Push</span>
-          <input type="checkbox" checked onchange="showToast('Pengaturan notifikasi diperbarui')" />
+          <input id="setting-notif" type="checkbox" onchange="saveSettings()" />
         </div>
         <div class="toggle-row">
           <span>Akun Privat</span>
-          <input type="checkbox" onchange="showToast('Pengaturan privasi diperbarui')" />
+          <input id="setting-private" type="checkbox" onchange="saveSettings()" />
+        </div>
+        <div class="toggle-row">
+          <span>Reset Data Demo</span>
+          <button class="btn-secondary" onclick="resetDemoData()">Reset</button>
         </div>
         <div class="toggle-row">
           <span>Keluar Akun</span>
@@ -740,7 +789,713 @@
           <input id="edit-name" class="input-field" type="text" />
         </div>
         <div class="input-group">
+          <label for="edit-avatar">URL Foto Profil</label>
+          <input id="edit-avatar" class="input-field" type="url" />
+        </div>
+        <div class="input-group">
           <label for="edit-bio">Bio</label>
           <textarea id="edit-bio" class="input-field" rows="3"></textarea>
         </div>
-        <div st
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button class="btn-secondary" onclick="closeEditProfile()">Batal</button>
+          <button class="btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="saveProfile()">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STORY VIEWER MODAL -->
+    <div id="story-modal" class="modal-backdrop" onclick="closeStoryModal()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <strong id="story-viewer-title">Cerita</strong>
+          <button class="btn-secondary" onclick="closeStoryModal()">Tutup</button>
+        </div>
+        <img id="story-viewer-img" src="" alt="Story" style="width:100%; border-radius:12px; max-height:320px; object-fit:cover; margin-bottom:10px;" />
+        <p id="story-viewer-caption" style="font-size:13px; color:var(--text-muted);"></p>
+      </div>
+    </div>
+
+    <!-- CREATE STORY MODAL -->
+    <div id="create-story-modal" class="modal-backdrop" onclick="closeCreateStoryModal()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <h3 style="margin-bottom:12px;">Tambah Cerita Baru</h3>
+        <div class="input-group">
+          <label for="story-image-input">URL Gambar Cerita</label>
+          <input id="story-image-input" class="input-field" type="url" placeholder="https://images.unsplash.com/..." />
+        </div>
+        <div class="input-group">
+          <label for="story-caption-input">Keterangan Singkat</label>
+          <input id="story-caption-input" class="input-field" type="text" placeholder="Momen hari ini..." />
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button class="btn-secondary" onclick="closeCreateStoryModal()">Batal</button>
+          <button class="btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="addStory()">Posting Cerita</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nasa_social_state_v1';
+    const openComments = {};
+
+    const defaultState = {
+      isLoggedIn: true,
+      user: {
+        name: 'Fauzi Pratama',
+        username: 'fauzii',
+        bio: 'Kreator konten & eksplorasi teknologi.',
+        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80'
+      },
+      settings: {
+        pushNotif: true,
+        privateAccount: false
+      },
+      following: ['nadia.sky', 'raka_dev'],
+      unreadNotifs: 3,
+      unreadMessages: 2,
+      stories: [
+        {
+          id: 's1',
+          user: 'nadia.sky',
+          name: 'Nadia Sky',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+          image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
+          caption: 'Suasana sore yang tenang di tepi pantai.',
+          viewed: false
+        },
+        {
+          id: 's2',
+          user: 'raka_dev',
+          name: 'Raka Dev',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+          image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+          caption: 'Ngoding santai sambil dengerin musik.',
+          viewed: false
+        }
+      ],
+      posts: [
+        {
+          id: 'p1',
+          author: 'Nadia Sky',
+          username: 'nadia.sky',
+          avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+          time: '15 menit lalu',
+          caption: 'Malam ini langit terlihat luar biasa! Senang banget akhirnya bisa berbagi momen harian di NASA 💜✨',
+          image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80',
+          likes: 142,
+          liked: false,
+          comments: [
+            { author: 'raka_dev', text: 'Keren banget fotonya!' },
+            { author: 'sinta.space', text: 'Setuju, langitnya jernih banget.' }
+          ]
+        },
+        {
+          id: 'p2',
+          author: 'Raka Dev',
+          username: 'raka_dev',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+          time: '1 jam lalu',
+          caption: 'Lagi ngerjain UI baru dengan kombinasi warna ungu, hitam, dan putih. Minimalis tapi tetap terasa premium!',
+          image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80',
+          likes: 89,
+          liked: false,
+          comments: [
+            { author: 'nadia.sky', text: 'Warna ungunya pas banget.' }
+          ]
+        }
+      ],
+      chats: {
+        'nadia.sky': [
+          { from: 'them', text: 'Halo Fauzi! Apa kabar hari ini?' },
+          { from: 'me', text: 'Halo Nadia, kabar baik nih. Lagi rapihin tampilan web.' }
+        ],
+        'raka_dev': [
+          { from: 'them', text: 'Gimana layout barunya, udah pas?' }
+        ]
+      },
+      notifications: [
+        { id: 'n1', text: 'nadia.sky menyukai postinganmu.', time: '5 menit lalu' },
+        { id: 'n2', text: 'raka_dev mulai mengikutimu.', time: '30 menit lalu' },
+        { id: 'n3', text: 'Selamat datang di NASA!', time: '1 hari lalu' }
+      ],
+      activeChatUser: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          user: { ...defaultState.user, ...(parsed.user || {}) },
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Abaikan jika storage penuh atau diblokir
+      }
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function isSafeUrl(url = '') {
+      return /^https?:\/\/.+/i.test(url.trim());
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 2200);
+    }
+
+    function syncAuthScreen() {
+      const authEl = document.getElementById('auth-screen');
+      authEl.classList.toggle('active', !state.isLoggedIn);
+    }
+
+    function loginApp() {
+      const nameInput = document.getElementById('auth-name').value.trim();
+      const userInput = document.getElementById('auth-username').value.trim().replace(/^@+/, '').replace(/\s+/g, '_');
+      if (nameInput) state.user.name = nameInput;
+      if (userInput) state.user.username = userInput;
+      state.isLoggedIn = true;
+      saveState();
+      syncAuthScreen();
+      renderAll();
+      showToast(`Selamat datang di NASA, @${state.user.username}!`);
+    }
+
+    function logoutApp() {
+      state.isLoggedIn = false;
+      saveState();
+      syncAuthScreen();
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      saveState();
+      syncAuthScreen();
+      renderAll();
+      showToast('Data demo dikembalikan ke awal');
+    }
+
+    function updateBadges() {
+      const notifBadge = document.getElementById('notif-badge');
+      const msgBadge = document.getElementById('msg-badge');
+
+      if (!state.settings.pushNotif || state.unreadNotifs <= 0) {
+        notifBadge.classList.add('hidden');
+      } else {
+        notifBadge.classList.remove('hidden');
+        notifBadge.textContent = state.unreadNotifs;
+      }
+
+      if (state.unreadMessages <= 0) {
+        msgBadge.classList.add('hidden');
+      } else {
+        msgBadge.classList.remove('hidden');
+        msgBadge.textContent = state.unreadMessages;
+      }
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll('.page-content').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+
+      const targetPage = document.getElementById(`page-${page}`);
+      if (targetPage) targetPage.classList.add('active');
+
+      const navBtn = document.getElementById(`nav-${page}`);
+      if (navBtn) navBtn.classList.add('active');
+
+      const titles = {
+        home: 'NASA',
+        discover: 'Cari',
+        create: 'Buat Postingan',
+        messages: 'Pesan',
+        notifications: 'Notifikasi',
+        profile: 'Profil'
+      };
+      document.getElementById('header-title').textContent = titles[page] || 'NASA';
+
+      if (page === 'notifications') {
+        state.unreadNotifs = 0;
+        saveState();
+        updateBadges();
+        renderNotifications();
+      } else if (page === 'messages') {
+        state.unreadMessages = 0;
+        saveState();
+        updateBadges();
+        renderChatList();
+      } else if (page === 'discover') {
+        renderDiscover();
+      } else if (page === 'profile') {
+        renderProfile();
+      }
+    }
+
+    function renderStories() {
+      const bar = document.getElementById('stories-bar');
+      const addStoryHtml = `
+        <div class="story-item" onclick="openCreateStoryModal()">
+          <div class="story-ring add-ring">+</div>
+          <span class="story-name">Cerita Kamu</span>
+        </div>
+      `;
+
+      const storiesHtml = state.stories.map((s) => `
+        <div class="story-item" onclick="openStory('${escapeHtml(s.id)}')">
+          <div class="story-ring ${s.viewed ? 'viewed' : ''}">
+            <img src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.name)}" />
+          </div>
+          <span class="story-name">${escapeHtml(s.name)}</span>
+        </div>
+      `).join('');
+
+      bar.innerHTML = addStoryHtml + storiesHtml;
+    }
+
+    function openCreateStoryModal() {
+      document.getElementById('story-image-input').value = '';
+      document.getElementById('story-caption-input').value = '';
+      document.getElementById('create-story-modal').classList.add('active');
+    }
+
+    function closeCreateStoryModal() {
+      document.getElementById('create-story-modal').classList.remove('active');
+    }
+
+    function addStory() {
+      const imgUrl = document.getElementById('story-image-input').value.trim();
+      const caption = document.getElementById('story-caption-input').value.trim();
+      if (!isSafeUrl(imgUrl)) {
+        showToast('Masukkan URL gambar valid (http/https)');
+        return;
+      }
+
+      state.stories.unshift({
+        id: `s_${Date.now()}`,
+        user: state.user.username,
+        name: state.user.name,
+        avatar: state.user.avatar,
+        image: imgUrl,
+        caption: caption || 'Cerita baru di NASA.',
+        viewed: false
+      });
+
+      saveState();
+      closeCreateStoryModal();
+      renderStories();
+      showToast('Cerita berhasil ditambahkan!');
+    }
+
+    function openStory(id) {
+      const story = state.stories.find((item) => item.id === id);
+      if (!story) return;
+      story.viewed = true;
+      saveState();
+      document.getElementById('story-viewer-title').textContent = `${story.name} (@${story.user})`;
+      document.getElementById('story-viewer-img').src = story.image;
+      document.getElementById('story-viewer-caption').textContent = story.caption;
+      document.getElementById('story-modal').classList.add('active');
+      renderStories();
+    }
+
+    function closeStoryModal() {
+      document.getElementById('story-modal').classList.remove('active');
+    }
+
+    function renderPostCard(p) {
+      const isFollowing = state.following.includes(p.username);
+      const isOpen = !!openComments[p.id];
+      const safeId = escapeHtml(p.id);
+      const safeUsername = escapeHtml(p.username);
+
+      const commentsHtml = (p.comments || []).length
+        ? p.comments.map((c) => `<div class="comment-item"><strong>@${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>`).join('')
+        : '<div class="author-meta" style="margin-bottom:8px;">Belum ada komentar.</div>';
+
+      return `
+        <article class="post-card">
+          <div class="post-header">
+            <div class="post-author-info">
+              <img class="avatar-sm" src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.author)}" />
+              <div>
+                <div class="author-name">${escapeHtml(p.author)}</div>
+                <div class="author-meta">@${safeUsername} · ${escapeHtml(p.time)}</div>
+              </div>
+            </div>
+            ${p.username !== state.user.username ? `
+              <button class="btn-secondary ${isFollowing ? 'following' : ''}" onclick="toggleFollow('${safeUsername}')">
+                ${isFollowing ? 'Mengikuti' : 'Ikuti'}
+              </button>
+            ` : ''}
+          </div>
+          <p class="post-caption">${escapeHtml(p.caption)}</p>
+          ${p.image && isSafeUrl(p.image) ? `<img class="post-image" src="${escapeHtml(p.image)}" alt="Post image" onerror="this.style.display='none'" />` : ''}
+          <div class="post-actions">
+            <button class="action-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike('${safeId}')">
+              <span>${p.liked ? '❤️' : '🤍'}</span>
+              <span>${p.likes}</span>
+            </button>
+            <button class="action-btn" onclick="toggleCommentPanel('${safeId}')">
+              <span>💬</span>
+              <span>${(p.comments || []).length}</span>
+            </button>
+            <button class="action-btn" onclick="sharePost('${safeId}')">
+              <span>↗️</span>
+              <span>Bagikan</span>
+            </button>
+          </div>
+          <div id="comments-${safeId}" class="comment-panel ${isOpen ? 'open' : ''}">
+            <div id="comment-list-${safeId}">${commentsHtml}</div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <input id="comment-input-${safeId}" class="input-field" style="padding:8px 12px; font-size:12px;" type="text" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter') submitComment('${safeId}')" />
+              <button class="btn-secondary" onclick="submitComment('${safeId}')">Kirim</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      container.innerHTML = state.posts.map(renderPostCard).join('');
+    }
+
+    function toggleLike(postId) {
+      const post = state.posts.find((item) => item.id === postId);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      saveState();
+      renderFeed();
+      renderProfile();
+    }
+
+    function toggleCommentPanel(postId) {
+      openComments[postId] = !openComments[postId];
+      const panel = document.getElementById(`comments-${postId}`);
+      if (panel) panel.classList.toggle('open', openComments[postId]);
+    }
+
+    function submitComment(postId) {
+      const input = document.getElementById(`comment-input-${postId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      const post = state.posts.find((item) => item.id === postId);
+      if (!post) return;
+
+      post.comments.push({
+        author: state.user.username,
+        text
+      });
+      openComments[postId] = true;
+      input.value = '';
+      saveState();
+      renderFeed();
+      renderProfile();
+      showToast('Komentar ditambahkan');
+    }
+
+    function sharePost(postId) {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?post=${encodeURIComponent(postId)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).catch(() => {});
+      }
+      showToast('Tautan postingan disalin');
+    }
+
+    function toggleFollow(username) {
+      if (state.following.includes(username)) {
+        state.following = state.following.filter((u) => u !== username);
+        showToast(`Berhenti mengikuti @${username}`);
+      } else {
+        state.following.push(username);
+        state.notifications.unshift({
+          id: `n_${Date.now()}`,
+          text: `Kamu mulai mengikuti @${username}.`,
+          time: 'Baru saja'
+        });
+        showToast(`Mulai mengikuti @${username}`);
+      }
+      saveState();
+      renderFeed();
+      renderDiscover();
+      renderProfile();
+      renderNotifications();
+    }
+
+    function createPost() {
+      const caption = document.getElementById('post-caption').value.trim();
+      const imageUrl = document.getElementById('post-image-url').value.trim();
+
+      if (!caption && !imageUrl) {
+        showToast('Tulis caption atau masukkan URL gambar dulu');
+        return;
+      }
+      if (imageUrl && !isSafeUrl(imageUrl)) {
+        showToast('URL gambar harus diawali http:// atau https://');
+        return;
+      }
+
+      state.posts.unshift({
+        id: `p_${Date.now()}`,
+        author: state.user.name,
+        username: state.user.username,
+        avatar: state.user.avatar,
+        time: 'Baru saja',
+        caption: caption || 'Berbagi momen di NASA.',
+        image: imageUrl,
+        likes: 0,
+        liked: false,
+        comments: []
+      });
+
+      document.getElementById('post-caption').value = '';
+      document.getElementById('post-image-url').value = '';
+      saveState();
+      switchPage('home');
+      renderFeed();
+      renderProfile();
+      showToast('Postingan berhasil dibagikan!');
+    }
+
+    function renderDiscover() {
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const creators = [
+        { name: 'Nadia Sky', username: 'nadia.sky', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80' },
+        { name: 'Raka Dev', username: 'raka_dev', avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80' },
+        { name: 'Sinta Ruang', username: 'sinta.space', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=200&q=80' }
+      ].filter((c) => !query || c.name.toLowerCase().includes(query) || c.username.toLowerCase().includes(query));
+
+      document.getElementById('discover-users').innerHTML = creators.length
+        ? creators.map((c) => {
+          const isFollowing = state.following.includes(c.username);
+          const safeUser = escapeHtml(c.username);
+          return `
+            <div class="user-card">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img class="avatar-sm" src="${escapeHtml(c.avatar)}" alt="${escapeHtml(c.name)}" />
+                <div>
+                  <div class="author-name">${escapeHtml(c.name)}</div>
+                  <div class="author-meta">@${safeUser}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-secondary" onclick="startChatWith('${safeUser}')">Chat</button>
+                <button class="btn-secondary ${isFollowing ? 'following' : ''}" onclick="toggleFollow('${safeUser}')">
+                  ${isFollowing ? 'Mengikuti' : 'Ikuti'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<p style="color:var(--text-muted); font-size:13px;">Pengguna tidak ditemukan.</p>';
+
+      const matchedPosts = query
+        ? state.posts.filter((p) => p.caption.toLowerCase().includes(query) || p.author.toLowerCase().includes(query) || p.username.toLowerCase().includes(query))
+        : [];
+
+      document.getElementById('discover-posts').innerHTML = query
+        ? (matchedPosts.length ? matchedPosts.map(renderPostCard).join('') : '<p style="color:var(--text-muted); font-size:13px;">Tidak ada postingan cocok.</p>')
+        : '<p style="color:var(--text-muted); font-size:13px;">Ketik kata kunci untuk mencari postingan.</p>';
+    }
+
+    function startChatWith(username) {
+      if (!state.chats[username]) {
+        state.chats[username] = [{ from: 'them', text: `Hai @${state.user.username}, ada yang bisa kubantu?` }];
+        saveState();
+      }
+      switchPage('messages');
+      openChat(username);
+    }
+
+    function renderChatList() {
+      const partners = Object.keys(state.chats);
+      document.getElementById('chat-list').innerHTML = partners.map((user) => {
+        const msgs = state.chats[user];
+        const lastMsg = msgs[msgs.length - 1]?.text || 'Belum ada pesan';
+        return `
+          <div class="chat-list-item" onclick="openChat('${escapeHtml(user)}')">
+            <div>
+              <div class="author-name">@${escapeHtml(user)}</div>
+              <div class="author-meta" style="margin-top:3px;">${escapeHtml(lastMsg)}</div>
+            </div>
+            <span>›</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openChat(username) {
+      state.activeChatUser = username;
+      document.getElementById('chat-list-view').style.display = 'none';
+      document.getElementById('chat-room-view').classList.add('active');
+      document.getElementById('chat-partner-name').textContent = `@${username}`;
+      renderChatMessages();
+    }
+
+    function closeChat() {
+      state.activeChatUser = null;
+      document.getElementById('chat-room-view').classList.remove('active');
+      document.getElementById('chat-list-view').style.display = 'block';
+      renderChatList();
+    }
+
+    function renderChatMessages() {
+      const msgs = state.chats[state.activeChatUser] || [];
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = msgs.map((m) => `<div class="bubble ${m.from === 'me' ? 'me' : 'them'}">${escapeHtml(m.text)}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      const partner = state.activeChatUser;
+      if (!text || !partner) return;
+
+      state.chats[partner].push({ from: 'me', text });
+      input.value = '';
+      saveState();
+      renderChatMessages();
+
+      setTimeout(() => {
+        if (!state.chats[partner]) return;
+        state.chats[partner].push({
+          from: 'them',
+          text: `Siap, pesanmu "${text}" sudah diterima!`
+        });
+        saveState();
+        if (state.activeChatUser === partner) {
+          renderChatMessages();
+        } else {
+          state.unreadMessages += 1;
+          updateBadges();
+        }
+      }, 700);
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      list.innerHTML = state.notifications.length
+        ? state.notifications.map((n) => `
+          <div class="user-card">
+            <div>
+              <div style="font-size:13px;">${escapeHtml(n.text)}</div>
+              <div class="author-meta" style="margin-top:4px;">${escapeHtml(n.time)}</div>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--text-muted); font-size:13px;">Belum ada notifikasi.</p>';
+    }
+
+    function clearNotifications() {
+      state.notifications = [];
+      state.unreadNotifs = 0;
+      saveState();
+      updateBadges();
+      renderNotifications();
+      showToast('Notifikasi dibersihkan');
+    }
+
+    function renderProfile() {
+      document.getElementById('profile-avatar').src = state.user.avatar;
+      document.getElementById('profile-display-name').textContent = state.user.name;
+      document.getElementById('profile-handle').textContent = `@${state.user.username}`;
+      document.getElementById('profile-bio').textContent = state.user.bio;
+      document.getElementById('setting-notif').checked = !!state.settings.pushNotif;
+      document.getElementById('setting-private').checked = !!state.settings.privateAccount;
+
+      const mine = state.posts.filter((p) => p.username === state.user.username);
+      document.getElementById('stat-posts').textContent = mine.length;
+      document.getElementById('stat-following').textContent = state.following.length;
+
+      document.getElementById('my-posts-container').innerHTML = mine.length
+        ? mine.map((p) => `
+          <div class="post-card" style="padding:12px 0;">
+            <p class="post-caption" style="margin-bottom:6px;">${escapeHtml(p.caption)}</p>
+            <span class="author-meta">${p.likes} suka · ${(p.comments || []).length} komentar</span>
+          </div>
+        `).join('')
+        : '<p style="color:var(--text-muted); font-size:13px;">Belum ada postingan.</p>';
+    }
+
+    function saveSettings() {
+      state.settings.pushNotif = document.getElementById('setting-notif').checked;
+      state.settings.privateAccount = document.getElementById('setting-private').checked;
+      saveState();
+      updateBadges();
+      showToast('Pengaturan disimpan');
+    }
+
+    function openEditProfile() {
+      document.getElementById('edit-name').value = state.user.name;
+      document.getElementById('edit-avatar').value = state.user.avatar;
+      document.getElementById('edit-bio').value = state.user.bio;
+      document.getElementById('edit-profile-modal').classList.add('active');
+    }
+
+    function closeEditProfile() {
+      document.getElementById('edit-profile-modal').classList.remove('active');
+    }
+
+    function saveProfile() {
+      const newName = document.getElementById('edit-name').value.trim();
+      const newAvatar = document.getElementById('edit-avatar').value.trim();
+      const newBio = document.getElementById('edit-bio').value.trim();
+
+      if (newName) state.user.name = newName;
+      if (newAvatar && isSafeUrl(newAvatar)) state.user.avatar = newAvatar;
+      state.user.bio = newBio;
+
+      saveState();
+      closeEditProfile();
+      renderProfile();
+      renderFeed();
+      showToast('Profil disimpan');
+    }
+
+    function renderAll() {
+      updateBadges();
+      renderStories();
+      renderFeed();
+      renderDiscover();
+      renderChatList();
+      renderNotifications();
+      renderProfile();
+    }
+
+    syncAuthScreen();
+    renderAll();
+  </script>
+</body>
+</html>
