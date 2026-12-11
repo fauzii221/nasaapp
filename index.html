@@ -757,9 +757,10 @@
         </div>
         <div st
 <script>
-document.querySelector('form').onsubmit = function(e) {
-  e.preventDefault();
-  alert('Selamat datang di NASA!');
-};
+  document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    alert('Selamat datang di NASA!');
+  });
         </script>
+          
           
