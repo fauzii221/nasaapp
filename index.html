@@ -3,167 +3,547 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NASA Explorer - Pendaftaran & Login</title>
+    <title>NASA Explorer - Sistem Pendaftaran & Akun</title>
     <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle at center, #0b132b 0%, #000000 100%);
-            color: #ffffff;
+            background: radial-gradient(circle at top, #101d3b 0%, #05070e 100%);
+            color: #f8fafc;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
+            padding: 20px;
         }
-        .login-card {
-            background: rgba(28, 37, 65, 0.85);
-            padding: 40px;
-            border-radius: 12px;
-            border: 1px solid #3a506b;
-            text-align: center;
+        .card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #334155;
+            border-radius: 16px;
             width: 100%;
-            max-width: 380px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            max-width: 480px;
+            padding: 28px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
         }
-        .logo {
-            font-size: 28px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            color: #5bc0be;
-            margin-bottom: 10px;
+        .brand { text-align: center; margin-bottom: 20px; }
+        .brand h1 { color: #38bdf8; letter-spacing: 3px; font-size: 22px; }
+        .brand p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #020617;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 20px;
         }
-        p {
-            color: #cbd5e1;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-        .btn-google {
-            background-color: #ffffff;
-            color: #1f2937;
+        .tab-btn {
+            padding: 10px;
             border: none;
-            padding: 12px 20px;
-            font-size: 15px;
+            border-radius: 8px;
+            background: transparent;
+            color: #94a3b8;
             font-weight: 600;
-            border-radius: 6px;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
+        }
+        .tab-btn.active { background: #0284c7; color: #ffffff; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; }
+        input, textarea {
             width: 100%;
-            transition: background-color 0.2s;
+            padding: 11px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #020617;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
         }
-        .btn-google:hover {
-            background-color: #f3f4f6;
-        }
-        .btn-logout {
-            background-color: #e63946;
-            color: white;
+        input:focus, textarea:focus { border-color: #38bdf8; }
+        textarea { resize: vertical; min-height: 75px; }
+
+        .btn {
+            width: 100%;
+            padding: 11px 14px;
             border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
             cursor: pointer;
-            margin-top: 20px;
-            font-weight: bold;
+            margin-top: 6px;
         }
-        #user-profile {
+        .btn-primary { background: #0284c7; color: #fff; }
+        .btn-primary:hover { background: #0369a1; }
+        .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+        .btn-warning { background: #d97706; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #38bdf8;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .alert {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 14px;
             display: none;
         }
-        #user-photo {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: 2px solid #5bc0be;
-            margin-bottom: 15px;
+        .alert.error { display: block; background: rgba(220, 38, 38, 0.2); border: 1px solid #ef4444; color: #fca5a5; }
+        .alert.success { display: block; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #1e293b;
+            margin-bottom: 16px;
         }
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #38bdf8;
+            background: #1e293b;
+        }
+        .username-tag { color: #38bdf8; font-size: 14px; font-weight: 600; }
+        .meta { color: #94a3b8; font-size: 12px; margin-top: 3px; }
+        .bio-box {
+            background: #020617;
+            border: 1px solid #1e293b;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            white-space: pre-line;
+        }
+        .badge-unverified {
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid #f59e0b;
+            color: #fcd34d;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 14px;
+        }
+        .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px; color: #38bdf8; }
+        .danger-zone {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px dashed #7f1d1d;
+        }
+        .hidden { display: none; }
     </style>
 </head>
 <body>
 
-    <div class="login-card">
-        <div class="logo">NASA EXPLORER</div>
-        
-        <!-- Bagian Login / Daftar -->
-        <div id="login-section">
-            <p>Masuk atau daftar untuk mengakses bagikan momen harianmu dan bangun komunitas dalam satu ruang modern.</p>
-            <button class="btn-google" id="btn-google-login">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google Logo">
-                Lanjutkan dengan Google
-            </button>
-        </div>
-
-        <!-- Bagian Profil Setelah Berhasil Login -->
-        <div id="user-profile">
-            <img id="user-photo" src="" alt="Foto Profil">
-            <h3 id="user-name">Nama Pengguna</h3>
-            <p id="user-email">email@gmail.com</p>
-            <button class="btn-logout" id="btn-logout">Keluar (Logout)</button>
-        </div>
+<div class="card">
+    <div class="brand">
+        <h1>NASA EXPLORER</h1>
+        <p>Sistem Pendaftaran & Manajemen Akun</p>
     </div>
 
-    <!-- Import Firebase SDK -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    <div id="alert-box" class="alert"></div>
 
-        // GANTI BAGIAN INI DENGAN KONFIGURASI PROYEK FIREBASE KAMU
-        const firebaseConfig = {
-            apiKey: "API_KEY_KAMU",
-            authDomain: "PROYEK_KAMU.firebaseapp.com",
-            projectId: "PROYEK_KAMU",
-            storageBucket: "PROYEK_KAMU.appspot.com",
-            messagingSenderId: "NOMOR_SENDER_ID",
-            appId: "APP_ID_KAMU"
+    <!-- ==================== VIEW 1: AUTH (DAFTAR / LOGIN / LUPA SANDI) ==================== -->
+    <div id="auth-view">
+        <div class="tabs">
+            <button type="button" id="tab-login" class="tab-btn active">Login</button>
+            <button type="button" id="tab-register" class="tab-btn">Daftar Email</button>
+        </div>
+
+        <!-- Form Login -->
+        <form id="login-form">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" required placeholder="nama@email.com">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Kata Sandi</label>
+                <input type="password" id="login-password" required placeholder="Minimal 6 karakter">
+            </div>
+            <button type="submit" class="btn btn-primary">Masuk</button>
+            <button type="button" id="btn-forgot-password" class="link-btn">Lupa kata sandi?</button>
+        </form>
+
+        <!-- Form Daftar -->
+        <form id="register-form" class="hidden">
+            <div class="form-group">
+                <label for="reg-username">Username Unik (huruf kecil, angka, _)</label>
+                <input type="text" id="reg-username" required placeholder="contoh: astronot_21">
+            </div>
+            <div class="form-group">
+                <label for="reg-email">Email</label>
+                <input type="email" id="reg-email" required placeholder="nama@email.com">
+            </div>
+            <div class="form-group">
+                <label for="reg-password">Kata Sandi</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Minimal 6 karakter">
+            </div>
+            <div class="form-group">
+                <label for="reg-bio">Biodata Singkat</label>
+                <textarea id="reg-bio" placeholder="Ceritakan ketertarikanmu tentang astronomi atau misi NASA..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Daftar & Kirim Verifikasi</button>
+        </form>
+    </div>
+
+    <!-- ==================== VIEW 2: PROFIL & PENGATURAN AKUN ==================== -->
+    <div id="account-view" class="hidden">
+        <div id="verify-banner" class="badge-unverified hidden">
+            Email kamu belum terverifikasi. Cek kotak masuk/spam emailmu.
+            <button type="button" id="btn-resend-verify" class="btn btn-warning" style="margin-top:8px;">Kirim Ulang Email Verifikasi</button>
+        </div>
+
+        <div class="profile-header">
+            <img id="view-avatar" class="avatar" src="https://via.placeholder.com/80?text=NASA" alt="Foto Profil">
+            <div>
+                <div id="view-username" class="username-tag">@username</div>
+                <div id="view-email" class="meta">email@contoh.com</div>
+                <div id="view-joined" class="meta">Bergabung: -</div>
+            </div>
+        </div>
+
+        <div class="section-title">Biodata Pengguna</div>
+        <div id="view-bio" class="bio-box">Belum ada biodata.</div>
+
+        <div class="section-title">Pengaturan Akun</div>
+        <form id="settings-form">
+            <div class="form-group">
+                <label for="edit-username">Ubah Username Unik</label>
+                <input type="text" id="edit-username" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-photo">URL Foto Profil</label>
+                <input type="url" id="edit-photo" placeholder="https://contoh.com/foto.jpg">
+            </div>
+            <div class="form-group">
+                <label for="edit-bio">Ubah Biodata</label>
+                <textarea id="edit-bio"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+        </form>
+
+        <button type="button" id="btn-logout" class="btn btn-secondary">Logout</button>
+
+        <div class="danger-zone">
+            <div class="section-title" style="color:#f87171; margin-top:0;">Hapus Akun</div>
+            <p class="meta" style="margin-bottom:8px;">Tindakan ini akan menghapus akun, username, dan data profil secara permanen.</p>
+            <button type="button" id="btn-delete-account" class="btn btn-danger">Hapus Akun Permanen</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        sendEmailVerification,
+        sendPasswordResetEmail,
+        signOut,
+        onAuthStateChanged,
+        deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        updateDoc,
+        deleteDoc,
+        runTransaction,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // GANTI DENGAN KONFIGURASI FIREBASE PROYEK KAMU
+    const firebaseConfig = {
+        apiKey: "API_KEY_KAMU",
+        authDomain: "PROJECT_ID.firebaseapp.com",
+        projectId: "PROJECT_ID",
+        storageBucket: "PROJECT_ID.appspot.com",
+        messagingSenderId: "SENDER_ID",
+        appId: "APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Elemen UI
+    const alertBox = document.getElementById("alert-box");
+    const authView = document.getElementById("auth-view");
+    const accountView = document.getElementById("account-view");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const settingsForm = document.getElementById("settings-form");
+
+    let currentProfile = null;
+
+    function showAlert(msg, type = "error") {
+        alertBox.textContent = msg;
+        alertBox.className = `alert ${type}`;
+    }
+
+    function clearAlert() {
+        alertBox.className = "alert";
+        alertBox.textContent = "";
+    }
+
+    function normalizeUsername(raw) {
+        return raw.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    }
+
+    // Switch Tab Login / Daftar
+    tabLogin.addEventListener("click", () => {
+        clearAlert();
+        tabLogin.classList.add("active");
+        tabRegister.classList.remove("active");
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+        clearAlert();
+        tabRegister.classList.add("active");
+        tabLogin.classList.remove("active");
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+    });
+
+    // 1. DAFTAR EMAIL + USERNAME UNIK + VERIFIKASI EMAIL
+    registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAlert();
+
+        const username = normalizeUsername(document.getElementById("reg-username").value);
+        const email = document.getElementById("reg-email").value.trim();
+        const password = document.getElementById("reg-password").value;
+        const bio = document.getElementById("reg-bio").value.trim();
+
+        if (username.length < 3) {
+            return showAlert("Username minimal 3 karakter (huruf, angka, atau _).");
+        }
+
+        try {
+            // Cek dulu apakah username sudah dipakai
+            const unameRef = doc(db, "usernames", username);
+            const unameSnap = await getDoc(unameRef);
+            if (unameSnap.exists()) {
+                return showAlert("Username sudah digunakan, pilih yang lain.");
+            }
+
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            const uid = cred.user.uid;
+
+            // Simpan username & profil di Firestore secara atomik
+            await runTransaction(db, async (tx) => {
+                const checkSnap = await tx.get(unameRef);
+                if (checkSnap.exists()) {
+                    throw new Error("USERNAME_TAKEN");
+                }
+                tx.set(unameRef, { uid });
+                tx.set(doc(db, "users", uid), {
+                    uid,
+                    email,
+                    username,
+                    bio: bio || "Penjelajah luar angkasa baru.",
+                    photoURL: "https://via.placeholder.com/80?text=NASA",
+                    joinedAt: serverTimestamp()
+                });
+            });
+
+            await sendEmailVerification(cred.user);
+            showAlert("Pendaftaran berhasil! Link verifikasi telah dikirim ke email kamu.", "success");
+            registerForm.reset();
+        } catch (err) {
+            if (err.message === "USERNAME_TAKEN") {
+                showAlert("Username baru saja dipakai pengguna lain.");
+            } else {
+                showAlert("Gagal daftar: " + err.message);
+            }
+        }
+    });
+
+    // 2. LOGIN
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            showAlert("Berhasil login.", "success");
+        } catch (err) {
+            showAlert("Gagal login: " + err.message);
+        }
+    });
+
+    // 3. LUPA KATA SANDI
+    document.getElementById("btn-forgot-password").addEventListener("click", async () => {
+        clearAlert();
+        const email = document.getElementById("login-email").value.trim();
+        if (!email) {
+            return showAlert("Masukkan alamat email kamu di kolom Email terlebih dahulu.");
+        }
+        try {
+            await sendPasswordResetEmail(auth, email);
+            showAlert("Email reset kata sandi telah dikirim ke " + email, "success");
+        } catch (err) {
+            showAlert("Gagal kirim reset sandi: " + err.message);
+        }
+    });
+
+    // 4. KIRIM ULANG VERIFIKASI EMAIL
+    document.getElementById("btn-resend-verify").addEventListener("click", async () => {
+        if (!auth.currentUser) return;
+        try {
+            await sendEmailVerification(auth.currentUser);
+            showAlert("Email verifikasi baru telah dikirim.", "success");
+        } catch (err) {
+            showAlert("Gagal mengirim verifikasi: " + err.message);
+        }
+    });
+
+    // 5. PENGATURAN AKUN (UPDATE USERNAME UNIK, FOTO PROFIL, BIO)
+    settingsForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const user = auth.currentUser;
+        if (!user || !currentProfile) return;
+
+        const newUsername = normalizeUsername(document.getElementById("edit-username").value);
+        const newPhoto = document.getElementById("edit-photo").value.trim() || "https://via.placeholder.com/80?text=NASA";
+        const newBio = document.getElementById("edit-bio").value.trim();
+
+        if (newUsername.length < 3) {
+            return showAlert("Username minimal 3 karakter.");
+        }
+
+        try {
+            await runTransaction(db, async (tx) => {
+                if (newUsername !== currentProfile.username) {
+                    const newUnameRef = doc(db, "usernames", newUsername);
+                    const newUnameSnap = await tx.get(newUnameRef);
+                    if (newUnameSnap.exists()) {
+                        throw new Error("USERNAME_TAKEN");
+                    }
+                    tx.delete(doc(db, "usernames", currentProfile.username));
+                    tx.set(newUnameRef, { uid: user.uid });
+                }
+
+                tx.update(doc(db, "users", user.uid), {
+                    username: newUsername,
+                    photoURL: newPhoto,
+                    bio: newBio
+                });
+            });
+
+            await renderAccount(user);
+            showAlert("Pengaturan akun berhasil disimpan.", "success");
+        } catch (err) {
+            if (err.message === "USERNAME_TAKEN") {
+                showAlert("Username tersebut sudah dipakai orang lain.");
+            } else {
+                showAlert("Gagal menyimpan pengaturan: " + err.message);
+            }
+        }
+    });
+
+    // 6. LOGOUT
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+        clearAlert();
+        await signOut(auth);
+        showAlert("Kamu telah logout.", "success");
+    });
+
+    // 7. HAPUS AKUN
+    document.getElementById("btn-delete-account").addEventListener("click", async () => {
+        clearAlert();
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const yakin = confirm("Yakin ingin menghapus akun ini secara permanen?");
+        if (!yakin) return;
+
+        try {
+            if (currentProfile?.username) {
+                await deleteDoc(doc(db, "usernames", currentProfile.username));
+            }
+            await deleteDoc(doc(db, "users", user.uid));
+            await deleteUser(user);
+            showAlert("Akun berhasil dihapus.", "success");
+        } catch (err) {
+            if (err.code === "auth/requires-recent-login") {
+                showAlert("Demi keamanan, silakan logout lalu login kembali sebelum menghapus akun.");
+            } else {
+                showAlert("Gagal menghapus akun: " + err.message);
+            }
+        }
+    });
+
+    // RENDER DATA PROFIL & TANGGAL BERGABUNG
+    async function renderAccount(user) {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        currentProfile = snap.exists() ? snap.data() : {
+            username: "pengguna_baru",
+            bio: "",
+            photoURL: "https://via.placeholder.com/80?text=NASA",
+            joinedAt: null
         };
 
-        // Inisialisasi Firebase
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
+        document.getElementById("view-username").textContent = "@" + currentProfile.username;
+        document.getElementById("view-email").textContent = user.email;
+        document.getElementById("view-bio").textContent = currentProfile.bio || "Belum ada biodata.";
+        document.getElementById("view-avatar").src = currentProfile.photoURL || "https://via.placeholder.com/80?text=NASA";
 
-        // Elemen DOM
-        const loginSection = document.getElementById('login-section');
-        const userProfile = document.getElementById('user-profile');
-        const btnLogin = document.getElementById('btn-google-login');
-        const btnLogout = document.getElementById('btn-logout');
-
-        // Fungsi Login dengan Pop-up Google
-        btnLogin.addEventListener('click', () => {
-            signInWithPopup(auth, provider)
-                .then((result) => {
-                    // User baru otomatis terdaftar, user lama otomatis login
-                    const user = result.user;
-                    console.log("Berhasil masuk sebagai:", user.displayName);
-                })
-                .catch((error) => {
-                    console.error("Terjadi kesalahan:", error.message);
-                    alert("Gagal masuk: " + error.message);
-                });
-        });
-
-        // Fungsi Logout
-        btnLogout.addEventListener('click', () => {
-            signOut(auth).then(() => {
-                console.log("Berhasil keluar.");
+        if (currentProfile.joinedAt?.toDate) {
+            const tgl = currentProfile.joinedAt.toDate().toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
             });
-        });
+            document.getElementById("view-joined").textContent = "Bergabung: " + tgl;
+        } else {
+            document.getElementById("view-joined").textContent = "Bergabung: Baru saja";
+        }
 
-        // Memantau Status Login Secara Real-time
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // Jika sudah login, tampilkan profil
-                loginSection.style.display = 'none';
-                userProfile.style.display = 'block';
-                document.getElementById('user-name').textContent = user.displayName;
-                document.getElementById('user-email').textContent = user.email;
-                document.getElementById('user-photo').src = user.photoURL;
-            } else {
-                // Jika belum login, tampilkan tombol masuk
-                loginSection.style.display = 'block';
-                userProfile.style.display = 'none';
-            }
-        });
-    </script>
+        document.getElementById("edit-username").value = currentProfile.username;
+        document.getElementById("edit-photo").value = currentProfile.photoURL || "";
+        document.getElementById("edit-bio").value = currentProfile.bio || "";
+
+        const verifyBanner = document.getElementById("verify-banner");
+        verifyBanner.classList.toggle("hidden", user.emailVerified);
+    }
+
+    // PANTAU STATUS LOGIN SECARA OTOMATIS
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            authView.classList.add("hidden");
+            accountView.classList.remove("hidden");
+            await renderAccount(user);
+        } else {
+            currentProfile = null;
+            accountView.classList.add("hidden");
+            authView.classList.remove("hidden");
+        }
+    });
+</script>
 
 </body>
 </html>
