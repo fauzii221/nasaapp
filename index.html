@@ -630,7 +630,13 @@
       <div class="input-group">
         <label for="auth-password">Password</label>
         <input id="auth-password" class="input-field" type="password" placeholder="••••••••" />
-      </div>
+      </div> 
+<div class="input-group">
+  <label for="profilePic">Foto Profil</label>
+  <input type="file" id="profilePic" accept="image/*">
+  <img id="previewImg" src="" alt="Preview Foto" style="display:none; width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-top: 10px;">
+</div>
+
       <button class="btn-primary" onclick="loginApp()">Masuk / Daftar ke NASA</button>
     </div>
 
