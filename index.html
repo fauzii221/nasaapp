@@ -1,6 +1,176 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Explorer - Pendaftaran & Login</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at center, #0b132b 0%, #000000 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-card {
+            background: rgba(28, 37, 65, 0.85);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #3a506b;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #5bc0be;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .btn-google {
+            background-color: #ffffff;
+            color: #1f2937;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .btn-google:hover {
+            background-color: #f3f4f6;
+        }
+        .btn-logout {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #user-profile {
+            display: none;
+        }
+        #user-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #5bc0be;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo">NASA EXPLORER</div>
+        
+        <!-- Bagian Login / Daftar -->
+        <div id="login-section">
+            <p>Masuk atau daftar untuk mengakses data telemetri dan misi luar angkasa.</p>
+            <button class="btn-google" id="btn-google-login">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google Logo">
+                Lanjutkan dengan Google
+            </button>
+        </div>
+
+        <!-- Bagian Profil Setelah Berhasil Login -->
+        <div id="user-profile">
+            <img id="user-photo" src="" alt="Foto Profil">
+            <h3 id="user-name">Nama Pengguna</h3>
+            <p id="user-email">email@gmail.com</p>
+            <button class="btn-logout" id="btn-logout">Keluar (Logout)</button>
+        </div>
+    </div>
+
+    <!-- Import Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        // GANTI BAGIAN INI DENGAN KONFIGURASI PROYEK FIREBASE KAMU
+        const firebaseConfig = {
+            apiKey: "API_KEY_KAMU",
+            authDomain: "PROYEK_KAMU.firebaseapp.com",
+            projectId: "PROYEK_KAMU",
+            storageBucket: "PROYEK_KAMU.appspot.com",
+            messagingSenderId: "NOMOR_SENDER_ID",
+            appId: "APP_ID_KAMU"
+        };
+
+        // Inisialisasi Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        // Elemen DOM
+        const loginSection = document.getElementById('login-section');
+        const userProfile = document.getElementById('user-profile');
+        const btnLogin = document.getElementById('btn-google-login');
+        const btnLogout = document.getElementById('btn-logout');
+
+        // Fungsi Login dengan Pop-up Google
+        btnLogin.addEventListener('click', () => {
+            signInWithPopup(auth, provider)
+                .then((result) => {
+                    // User baru otomatis terdaftar, user lama otomatis login
+                    const user = result.user;
+                    console.log("Berhasil masuk sebagai:", user.displayName);
+                })
+                .catch((error) => {
+                    console.error("Terjadi kesalahan:", error.message);
+                    alert("Gagal masuk: " + error.message);
+                });
+        });
+
+        // Fungsi Logout
+        btnLogout.addEventListener('click', () => {
+            signOut(auth).then(() => {
+                console.log("Berhasil keluar.");
+            });
+        });
+
+        // Memantau Status Login Secara Real-time
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Jika sudah login, tampilkan profil
+                loginSection.style.display = 'none';
+                userProfile.style.display = 'block';
+                document.getElementById('user-name').textContent = user.displayName;
+                document.getElementById('user-email').textContent = user.email;
+                document.getElementById('user-photo').src = user.photoURL;
+            } else {
+                // Jika belum login, tampilkan tombol masuk
+                loginSection.style.display = 'block';
+                userProfile.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NASA — Social Networking</title>
@@ -756,172 +926,3 @@
           <button class="btn-secondary" style="border-color:var(--danger); color:var(--danger);" onclick="logoutApp()">Keluar</button>
         </div>
       <
-        <!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NASA Explorer - Pendaftaran & Login</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: radial-gradient(circle at center, #0b132b 0%, #000000 100%);
-            color: #ffffff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .login-card {
-            background: rgba(28, 37, 65, 0.85);
-            padding: 40px;
-            border-radius: 12px;
-            border: 1px solid #3a506b;
-            text-align: center;
-            width: 100%;
-            max-width: 380px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-        }
-        .logo {
-            font-size: 28px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            color: #5bc0be;
-            margin-bottom: 10px;
-        }
-        p {
-            color: #cbd5e1;
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-        .btn-google {
-            background-color: #ffffff;
-            color: #1f2937;
-            border: none;
-            padding: 12px 20px;
-            font-size: 15px;
-            font-weight: 600;
-            border-radius: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            transition: background-color 0.2s;
-        }
-        .btn-google:hover {
-            background-color: #f3f4f6;
-        }
-        .btn-logout {
-            background-color: #e63946;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 20px;
-            font-weight: bold;
-        }
-        #user-profile {
-            display: none;
-        }
-        #user-photo {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: 2px solid #5bc0be;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-
-    <div class="login-card">
-        <div class="logo">NASA EXPLORER</div>
-        
-        <!-- Bagian Login / Daftar -->
-        <div id="login-section">
-            <p>Masuk atau daftar untuk mengakses data telemetri dan misi luar angkasa.</p>
-            <button class="btn-google" id="btn-google-login">
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google Logo">
-                Lanjutkan dengan Google
-            </button>
-        </div>
-
-        <!-- Bagian Profil Setelah Berhasil Login -->
-        <div id="user-profile">
-            <img id="user-photo" src="" alt="Foto Profil">
-            <h3 id="user-name">Nama Pengguna</h3>
-            <p id="user-email">email@gmail.com</p>
-            <button class="btn-logout" id="btn-logout">Keluar (Logout)</button>
-        </div>
-    </div>
-
-    <!-- Import Firebase SDK -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-        // GANTI BAGIAN INI DENGAN KONFIGURASI PROYEK FIREBASE KAMU
-        const firebaseConfig = {
-            apiKey: "API_KEY_KAMU",
-            authDomain: "PROYEK_KAMU.firebaseapp.com",
-            projectId: "PROYEK_KAMU",
-            storageBucket: "PROYEK_KAMU.appspot.com",
-            messagingSenderId: "NOMOR_SENDER_ID",
-            appId: "APP_ID_KAMU"
-        };
-
-        // Inisialisasi Firebase
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
-
-        // Elemen DOM
-        const loginSection = document.getElementById('login-section');
-        const userProfile = document.getElementById('user-profile');
-        const btnLogin = document.getElementById('btn-google-login');
-        const btnLogout = document.getElementById('btn-logout');
-
-        // Fungsi Login dengan Pop-up Google
-        btnLogin.addEventListener('click', () => {
-            signInWithPopup(auth, provider)
-                .then((result) => {
-                    // User baru otomatis terdaftar, user lama otomatis login
-                    const user = result.user;
-                    console.log("Berhasil masuk sebagai:", user.displayName);
-                })
-                .catch((error) => {
-                    console.error("Terjadi kesalahan:", error.message);
-                    alert("Gagal masuk: " + error.message);
-                });
-        });
-
-        // Fungsi Logout
-        btnLogout.addEventListener('click', () => {
-            signOut(auth).then(() => {
-                console.log("Berhasil keluar.");
-            });
-        });
-
-        // Memantau Status Login Secara Real-time
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // Jika sudah login, tampilkan profil
-                loginSection.style.display = 'none';
-                userProfile.style.display = 'block';
-                document.getElementById('user-name').textContent = user.displayName;
-                document.getElementById('user-email').textContent = user.email;
-                document.getElementById('user-photo').src = user.photoURL;
-            } else {
-                // Jika belum login, tampilkan tombol masuk
-                loginSection.style.display = 'block';
-                userProfile.style.display = 'none';
-            }
-        });
-    </script>
-
-</body>
-</html>
